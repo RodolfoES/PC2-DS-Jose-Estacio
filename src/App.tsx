@@ -14,6 +14,7 @@ import {
   navItems,
   vehicleRows,
 } from './data/metrofloataMock';
+import { FleetRegistry } from './services/FleetRegistry';
 
 import type { SectionId } from './data/metrofloataMock';
 import MonitoringPage from './pages/MonitoringPage';
@@ -27,6 +28,9 @@ const sectionToPath: Record<SectionId, string> = {
   rutas: '/rutas',
   monitoreo: '/monitoreo',
 };
+
+const fleetRegistry = FleetRegistry.getInstance();
+fleetRegistry.initialize(vehicleRows);
 
 function App() {
   const location = useLocation();
@@ -42,18 +46,7 @@ function App() {
   }, [location.pathname]);
 
   const filteredRows = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    if (!q) return vehicleRows;
-
-    return vehicleRows.filter((row) => {
-      return (
-        row.plate.toLowerCase().includes(q) ||
-        row.id.toLowerCase().includes(q) ||
-        row.type.toLowerCase().includes(q) ||
-        row.consortium.toLowerCase().includes(q) ||
-        row.state.toLowerCase().includes(q)
-      );
-    });
+    return fleetRegistry.searchVehicleRows(search);
   }, [search]);
 
   return (
